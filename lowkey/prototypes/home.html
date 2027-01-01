@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home - LOWKEY prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="theme.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+h1,h2,p,dl,dd,ul{margin:0;padding:0}
+h1,h2{font-weight:var(--weight-heavy);line-height:1.1;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+/* One screen, no page scroll. Very short windows (or heavy zoom) may still scroll so nothing is cut off. */
+body{margin:0;height:100dvh;min-height:38rem;position:relative;overflow:hidden;color:var(--ink);background:var(--home);font:var(--weight-body) var(--text-base)/1.4 var(--font-sans)}
+@media(max-height:37.9rem){html{overflow-y:auto}}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 7px var(--paper)}
+.top{position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-4)}
+.logo{margin-right:auto;color:var(--home-ink);font-size:var(--text-xl);font-weight:var(--weight-heavy);text-decoration:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--tap);padding:0 var(--space-4);border:0;border-radius:var(--radius-full);background:var(--frost);backdrop-filter:var(--frost-blur);-webkit-backdrop-filter:var(--frost-blur);color:var(--ink);font-weight:var(--weight-bold);text-decoration:none;white-space:nowrap}
+.pill:hover{background:var(--paper)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:var(--space-2) var(--space-6);border:0;border-radius:var(--radius-full);background:var(--ink);color:var(--paper);font-weight:var(--weight-bold);text-align:center;text-decoration:none}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.ask .btn.alt{box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:hover{text-decoration:underline}
+.proto{width:8.5rem;border:1px dashed var(--ink);font-size:var(--text-sm)}
+.duel{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);min-width:0;min-height:0;padding:var(--space-16) var(--space-6);background:var(--fill);color:var(--on);text-align:center;text-decoration:none}
+.home{--fill:var(--home);--on:var(--home-ink)}
+.lowkey{--fill:var(--lowkey);--on:var(--lowkey-ink)}
+.midkey{--fill:var(--midkey);--on:var(--midkey-ink)}
+.highkey{--fill:var(--highkey);--on:var(--highkey-ink)}
+.neutral{--fill:var(--neutral);--on:var(--neutral-ink)}
+.photo{flex:none;width:min(36dvh,68%,20rem);height:min(36dvh,20rem);padding:var(--space-4);border-radius:var(--radius-lg);background:var(--paper)}
+.home .photo{rotate:-3deg}.panel:not(.home) .photo{rotate:3deg}
+.copy{display:flex;flex-direction:column;align-items:center;gap:var(--space-1)}
+.where,.name{font-weight:var(--weight-bold)}
+.name{font-size:var(--text-lg);line-height:1.2}
+.price{font-size:var(--text-price);font-weight:var(--weight-heavy);line-height:1;font-variant-numeric:tabular-nums}
+.frost{background:var(--frost);backdrop-filter:var(--frost-blur);-webkit-backdrop-filter:var(--frost-blur)}
+.muted{color:var(--muted)}.small{font-size:var(--text-sm)}
+@media(max-aspect-ratio:1/1){
+ .duel{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Slot machine: each panel is a window, and its reel of finds slides up behind it. */
+.duel .panel.panel{display:block;position:relative;overflow:hidden;padding:0}
+.reel{position:absolute;inset:0}
+.cell{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);padding:var(--space-16) var(--space-6)}
+.home .cell{padding-right:15rem}.panel:not(.home) .cell{padding-left:15rem}
+.it{display:none}
+.photo{width:min(30dvh,80%,17rem);height:min(30dvh,17rem)}
+.search{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -50%;width:min(28rem,calc(100% - var(--space-8)));padding:var(--space-6);border-radius:var(--radius-lg)}
+.search h1{font-size:var(--text-verdict);text-align:center}
+form{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:var(--space-4)}
+.wide{grid-column:1/-1}
+label{font-size:var(--text-sm);font-weight:var(--weight-bold)}
+.search input,.search select{display:block;width:100%;height:var(--tap);margin-top:var(--space-1);padding:0 var(--space-3);border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--paper)}
+::placeholder{color:var(--muted);opacity:1}
+.find{position:absolute;z-index:2;left:50%;bottom:var(--space-4);translate:-50% 0;display:flex;gap:var(--space-2);max-width:calc(100% - var(--space-8))}
+.find a{min-width:0;flex:0 1 auto}
+.find a span{overflow:hidden;text-overflow:ellipsis}
+@media(max-aspect-ratio:1/1){
+ /* --strip is the space left above and below the search card */
+ .duel{--strip:calc((100dvh - 25.5rem)/2)}
+ .duel .cell.cell{display:block;padding:0}
+ .cell .name{display:none}
+ .cell .copy{position:absolute;left:var(--space-4);align-items:flex-start;gap:0;text-align:left}
+ .home .copy{top:3.5rem}
+ .panel:not(.home) .copy{bottom:4.25rem}
+ .duel .cell .photo{position:absolute;right:var(--space-4);width:42%;height:calc(var(--strip) - var(--space-6));max-height:11rem;padding:var(--space-2);border-radius:var(--radius-lg)}
+ .home .photo{top:var(--space-3)}
+ .panel:not(.home) .photo{bottom:var(--space-3)}
+ .cell .where{line-height:1.3}
+ .find{left:var(--space-4);translate:none}
+ .nm{display:none}.it{display:inline}
+ .search{padding:var(--space-4)}
+}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="home.html">LOWKEY</a></header>
+<main>
+<div class="duel"><div class="panel home"><div class="reel"><div class="cell" data-name="Levi's 501 Original jeans"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Blue jeans"><path fill="#3f5f92" d="M65 15h70l12 150h-36l-11-95-11 95H53z"/><path fill="#2e4770" d="M65 15h70l1 14H64z"/><path d="M100 29v34M70 36q2 18 18 18M130 36q-2 18-18 18" fill="none" stroke="#d9a95b" stroke-width="2"/></svg><div class="copy"><p class="where">Dublin</p><h2 class="name">Levi's 501 Original jeans</h2><p class="price">€110</p></div></div><div class="cell" data-name="Instax Mini 12"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Blue instant camera"><rect x="42" y="28" width="116" height="126" rx="26" fill="#a9c9e2"/><circle cx="100" cy="98" r="37" fill="#e8f1f7"/><circle cx="100" cy="98" r="23" fill="#39414c"/><circle cx="93" cy="91" r="6" fill="#9db0bf"/><rect x="118" y="40" width="28" height="18" rx="5" fill="#f4f6f8"/><rect x="58" y="42" width="18" height="14" rx="4" fill="#39414c"/></svg><div class="copy"><p class="where">Dublin</p><h2 class="name">Instax Mini 12</h2><p class="price">€89</p></div></div><div class="cell" data-name="Sony WH-1000XM5 headphones"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Black headphones"><path d="M50 112V90a50 50 0 0 1 100 0v22" fill="none" stroke="#33363f" stroke-width="11"/><rect x="36" y="96" width="32" height="56" rx="15" fill="#4a4e59"/><rect x="132" y="96" width="32" height="56" rx="15" fill="#4a4e59"/></svg><div class="copy"><p class="where">Dublin</p><h2 class="name">Sony WH-1000XM5 headphones</h2><p class="price">€319</p></div></div><div class="cell" data-name="Birkenstock Arizona sandals"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Brown sandals"><g><rect x="42" y="18" width="50" height="146" rx="25" fill="#c79b6d"/><path d="M38 50h58v20H38zM38 84h58v20H38z" fill="#5b4033"/></g><g transform="translate(66 0)"><rect x="42" y="18" width="50" height="146" rx="25" fill="#c79b6d"/><path d="M38 50h58v20H38zM38 84h58v20H38z" fill="#5b4033"/></g></svg><div class="copy"><p class="where">Dublin</p><h2 class="name">Birkenstock Arizona sandals</h2><p class="price">€90</p></div></div><div class="cell" data-name="Stanley Quencher 1.2L tumbler"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Pink tumbler"><path d="M128 62h24q10 0 10 12v28q0 12-12 12h-24" fill="none" stroke="#b9727c" stroke-width="10"/><path fill="#d98f98" d="M62 42h76l-10 84-5 40H77l-5-40z"/><rect x="58" y="32" width="84" height="14" rx="6" fill="#b9727c"/><path d="M108 32V8" stroke="#8d969e" stroke-width="7"/></svg><div class="copy"><p class="where">Dublin</p><h2 class="name">Stanley Quencher 1.2L tumbler</h2><p class="price">€42</p></div></div></div></div><div class="panel lowkey"><div class="reel"><div class="cell" data-name="Levi's 501 Original jeans"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Blue jeans"><path fill="#3f5f92" d="M65 15h70l12 150h-36l-11-95-11 95H53z"/><path fill="#2e4770" d="M65 15h70l1 14H64z"/><path d="M100 29v34M70 36q2 18 18 18M130 36q-2 18-18 18" fill="none" stroke="#d9a95b" stroke-width="2"/></svg><div class="copy"><p class="where">Tokyo</p><h2 class="name">Levi's 501 Original jeans</h2><p class="price">€80 <span aria-hidden="true">👀</span></p></div></div><div class="cell" data-name="Instax Mini 12"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Blue instant camera"><rect x="42" y="28" width="116" height="126" rx="26" fill="#a9c9e2"/><circle cx="100" cy="98" r="37" fill="#e8f1f7"/><circle cx="100" cy="98" r="23" fill="#39414c"/><circle cx="93" cy="91" r="6" fill="#9db0bf"/><rect x="118" y="40" width="28" height="18" rx="5" fill="#f4f6f8"/><rect x="58" y="42" width="18" height="14" rx="4" fill="#39414c"/></svg><div class="copy"><p class="where">Tokyo</p><h2 class="name">Instax Mini 12</h2><p class="price">€67 <span aria-hidden="true">👀</span></p></div></div><div class="cell" data-name="Sony WH-1000XM5 headphones"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Black headphones"><path d="M50 112V90a50 50 0 0 1 100 0v22" fill="none" stroke="#33363f" stroke-width="11"/><rect x="36" y="96" width="32" height="56" rx="15" fill="#4a4e59"/><rect x="132" y="96" width="32" height="56" rx="15" fill="#4a4e59"/></svg><div class="copy"><p class="where">Seoul</p><h2 class="name">Sony WH-1000XM5 headphones</h2><p class="price">€268 <span aria-hidden="true">👀</span></p></div></div><div class="cell" data-name="Birkenstock Arizona sandals"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Brown sandals"><g><rect x="42" y="18" width="50" height="146" rx="25" fill="#c79b6d"/><path d="M38 50h58v20H38zM38 84h58v20H38z" fill="#5b4033"/></g><g transform="translate(66 0)"><rect x="42" y="18" width="50" height="146" rx="25" fill="#c79b6d"/><path d="M38 50h58v20H38zM38 84h58v20H38z" fill="#5b4033"/></g></svg><div class="copy"><p class="where">New York</p><h2 class="name">Birkenstock Arizona sandals</h2><p class="price">€74 <span aria-hidden="true">👀</span></p></div></div><div class="cell" data-name="Stanley Quencher 1.2L tumbler"><svg class="photo" viewBox="0 0 200 180" role="img" aria-label="Pink tumbler"><path d="M128 62h24q10 0 10 12v28q0 12-12 12h-24" fill="none" stroke="#b9727c" stroke-width="10"/><path fill="#d98f98" d="M62 42h76l-10 84-5 40H77l-5-40z"/><rect x="58" y="32" width="84" height="14" rx="6" fill="#b9727c"/><path d="M108 32V8" stroke="#8d969e" stroke-width="7"/></svg><div class="copy"><p class="where">London</p><h2 class="name">Stanley Quencher 1.2L tumbler</h2><p class="price">€35 <span aria-hidden="true">👀</span></p></div></div></div></div></div><section class="search frost"><h1>Is it actually cheaper abroad?</h1><form action="result.html">
+<label class="wide">What are you buying?<input type="text" placeholder="Paste a link or type an item"></label>
+<label>Going to<select><optgroup label="Full verdict"><option>Japan</option><option>UK</option><option>USA</option><option>South Korea</option></optgroup><optgroup label="Price only"><option>Thailand</option></optgroup></select></label>
+<label>City (optional)<input type="text" placeholder="Tokyo"></label>
+<label class="wide">Your card's foreign fee<select><option>No fee, 0%</option><option>Some fee, 1.5%</option><option selected>Standard bank card, 2.75%</option></select></label>
+<button class="btn wide" type="submit">Compare prices</button></form></section>
+<div class="find"><a class="pill" href="result.html"><span>See <span class="nm" id="name"></span><span class="it">it</span></span></a><button class="pill" id="pause" type="button">Pause</button></div>
+</main>
+<script>
+// Prototype only: every few seconds both reels spin to the next find.
+// They wait while someone is using the form, and never start by themselves if the device asks for less motion.
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reels=[...document.querySelectorAll(".reel")],pools=reels.map(r=>[...r.children]);
+const pause=document.getElementById("pause"),form=document.querySelector("form"),count=pools[0].length;
+let at=0,playing=!calm,spinning=false;
+const label=()=>pause.textContent=playing?"Pause":"Play";
+const land=()=>{reels.forEach((r,i)=>r.replaceChildren(pools[i][at]));document.getElementById("name").textContent=pools[0][at].dataset.name};
+async function spin(){
+  if(spinning)return;
+  const from=at;at=(at+1)%count;
+  if(!calm){
+    spinning=true;
+    await Promise.all(reels.map((r,i)=>{
+      const steps=count*(i+1)+1; // the second reel travels further, so it stops last
+      r.replaceChildren(...Array.from({length:steps+1},(_,n)=>pools[i][(from+n)%count].cloneNode(true)));
+      return r.animate([
+        {transform:"translateY(0)",easing:"cubic-bezier(.3,.1,.2,1)"},
+        {transform:`translateY(-${steps*100+4}%)`,offset:.88,easing:"ease-out"},
+        {transform:`translateY(-${steps*100}%)`}
+      ],{duration:1500+i*700,fill:"forwards"}).finished.then(a=>{r.replaceChildren(pools[i][at]);a.cancel()});
+    }));
+    spinning=false;
+  }
+  land();
+}
+pause.onclick=()=>{playing=!playing;label();if(playing)spin()};
+label();land();
+setInterval(()=>{if(playing&&!document.hidden&&!form.matches(":focus-within"))spin()},6000);
+</script>
+</body>
+</html>
