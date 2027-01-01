@@ -43,3 +43,6 @@ next-env.d.ts
 
 # private learning log
 /blueprint/learning-log.md
+
+# private project plan (income ideas, costs, competitor notes)
+/blueprint/project-plan.md
